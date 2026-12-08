@@ -38,7 +38,7 @@ public class RicochetAttack extends AttackAI{
     float weight(){
         return reload > 0 || unit.nearbyBullets < 8 ? -1f : 50f + unit.nearbyBullets;
     }
-    
+
     @Override
     boolean teleSwapCompatible(){
         return true;
@@ -78,10 +78,9 @@ public class RicochetAttack extends AttackAI{
                     e.target = s;
                     e.targetBullet = tt;
                     e.add();
-                    //reload = 2.5f * 60f;
                     reload = 6f * 60f;
 
-                    Sounds.bolt.at(unit.x, unit.y);
+                    Sounds.spark.at(unit.x, unit.y);
                     unit.randAI(true, unit.health < 50);
                 }
             }
@@ -179,23 +178,12 @@ public class RicochetAttack extends AttackAI{
                     });
                 }
 
-                //TODO ricochet between units
                 targetBullet = tt;
                 bounceBack = false;
                 if(targetBullet == null){
-                    /*
-                    float dst = srcDst + 300f;
-
-                    FlameFX.empathyRico.at(x, y, ang, dst);
-                    Tmp.v1.trns(ang, dst).add(x, y);
-                    scan(x, y, Tmp.v1.x, Tmp.v1.y);
-
-                    remove();
-                    */
-                    
                     if(shouldBounceBack(ang + 180f)){
                         float dst = srcDst - (target.hitSize() / 2.5f);
-                        
+
                         FlameFX.empathyRico.at(x, y, ang, dst);
                         Tmp.v1.trns(ang, dst).add(x, y);
                         scan(x, y, Tmp.v1.x, Tmp.v1.y);
@@ -203,7 +191,7 @@ public class RicochetAttack extends AttackAI{
                         y = Tmp.v1.y;
                         FlameFX.empathyParry.at(x, y);
                         FlameSounds.empathyRico.at(x, y);
-                        
+
                         bounceBack = true;
                         direct = 0;
                         delay = 5f;
@@ -246,7 +234,6 @@ public class RicochetAttack extends AttackAI{
                 scan(lx, ly, x, y);
                 delay = 5f;
 
-                //EmpathyDamage.annihilate(targetBullet, false);
                 targetBullet.team(team);
                 EmpathyDamage.annihilate(targetBullet, false);
                 FlameFX.empathyParry.at(x, y);
@@ -258,13 +245,13 @@ public class RicochetAttack extends AttackAI{
             }
             delay -= Time.delta;
         }
-        
+
         boolean shouldBounceBack(float angle){
             float sx = target.getX();
             float sy = target.getY();
-            
+
             tt = null;
-            
+
             Utils.scanCone((QuadTree<Bullet>)Groups.bullet.tree(), sx, sy, angle, 500f, 45f, true, b -> {
                 if(b.team != team && b.type.speed > 0.01f && b.time < (b.lifetime - 16f)){
                     tt = b;
@@ -275,7 +262,7 @@ public class RicochetAttack extends AttackAI{
                     tt = u;
                 }
             });
-            
+
             return tt != null;
         }
 
