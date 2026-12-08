@@ -5,6 +5,7 @@ import arc.func.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.*;
+import arc.util.*;
 import flame.effects.*;
 import mindustry.graphics.*;
 
@@ -12,7 +13,6 @@ public class DevastationBatch extends Batch{
     Cons<Devastation> cons;
     public float baseZ = Layer.block;
 
-    //public void switchBatch(Runnable drawer, SpriteHandler handler, VaporizeHandler cons)
     public void switchBatch(Runnable drawer, Cons<Devastation> cons){
         this.cons = cons;
 
@@ -37,7 +37,8 @@ public class DevastationBatch extends Batch{
 
     @Override
     protected void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height, float rotation){
-        if(color.a <= 0.9f || region == FragmentationBatch.updateCircle() || blending != Blending.normal || region == Core.atlas.white() || !region.found()){
+        Color currentColor = Tmp.c1.abgr8888(colorPacked);
+        if(currentColor.a <= 0.9f || region == FragmentationBatch.updateCircle() || blending != Blending.normal || region == Core.atlas.white() || !region.found()){
             return;
         }
 
