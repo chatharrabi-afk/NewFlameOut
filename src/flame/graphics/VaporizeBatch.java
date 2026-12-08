@@ -132,22 +132,21 @@ public class VaporizeBatch extends Batch{
 
     @Override
     protected void setMixColor(Color tint){
-
     }
 
     protected void setMixColor(float r, float g, float b, float a){
-
     }
 
     @Override
     protected void setPackedMixColor(float packedColor){
-
     }
 
     @Override
-    protected void flush(){}
+    protected void flush(){
+    }
 
-    protected void setShader(Shader shader, boolean apply){}
+    protected void setShader(Shader shader, boolean apply){
+    }
 
     public interface VaporizeHandler{
         void get(DisintegrationEntity d, boolean within);
