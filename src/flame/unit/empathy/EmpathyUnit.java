@@ -58,8 +58,6 @@ public class EmpathyUnit extends UnitEntity{
 
     private float damageTaken, maxDamageTaken, damageDelay;
 
-    //priority, type(velocity, fixed), x, y
-    //priority, rotation, speed
     private final FloatSeq moves = new FloatSeq(), rotates = new FloatSeq();
 
     protected int nearbyBullets = 0, nearbyUnits = 0, nearbyBuildings = 0;
@@ -86,7 +84,6 @@ public class EmpathyUnit extends UnitEntity{
 
         if(last != null){
             System.arraycopy(last.d, 0, d, 0, d.length);
-            //d2[0] = last.d2[0];
             d2[0] = last.dcy;
             tm[0] = last.t;
         }
@@ -97,7 +94,6 @@ public class EmpathyUnit extends UnitEntity{
                 d[idamageTaken] += amount;
                 d[imaxDmgTaken] = Math.max(d[imaxDmgTaken], d[idamageTaken]);
                 d[idmgDelay] = 60f;
-                //if(decoyDelay <= 0f && (damageTaken >= 700000f || EmpathyDamage.isNaNInfinite(damageTaken, maxDamageTaken)))
                 if(d[idecoyDelay] <= 0f && (d[idamageTaken] >= 700000f || EmpathyDamage.isNaNInfinite(d[idamageTaken], d[imaxDmgTaken]))){
                     duplicate();
                     d[imaxDmgTaken] = 0f;
@@ -134,7 +130,6 @@ public class EmpathyUnit extends UnitEntity{
 
                 super.impulse(x1, y1);
 
-                //speed * (1f - Mathf.pow(1f - drag, lifetime)
                 float range = vel.len() * (1f - Mathf.pow(1f - drag, 120f)) / drag;
                 if(range > 100f && d[istunTimer2] <= 0f){
                     d[istunTimer2] = 5f * 60f * Mathf.pow(sc + 1, 1.5f);
@@ -195,10 +190,6 @@ public class EmpathyUnit extends UnitEntity{
 
             @Override
             void updateSpc(){
-                //if(invFrames > 0) invFrames -= Time.delta;
-                //stunTimer2 = Math.max(0f, stunTimer2 - Time.delta);
-                //d[iinvFrme] = Math.max(d[iinvFrme], invFrames);
-
                 if(d[iinvFrme] > 0){
                     d[iinvFrme] -= Time.delta;
                 }
@@ -207,8 +198,6 @@ public class EmpathyUnit extends UnitEntity{
 
             @Override
             void updateDecoyDelay(){
-                //super.updateDecoyDelay();
-                //if(decoyDelay > 0) decoyDelay -= Time.delta;
                 if(d[idecoyDelay] > 0) d[idecoyDelay] -= Time.delta;
             }
 
@@ -234,7 +223,6 @@ public class EmpathyUnit extends UnitEntity{
                 if(EmpathyDamage.isNaNInfinite(amount)) amount = 0f;
                 if(!isDecoy()){
                     if(d[iinvFrme] <= 0f){
-                        //float cdamage = Mathf.clamp(amount, 0f, 100f / 900f);
                         float cdamage = Mathf.clamp(amount, 0f, 100f / 500f);
                         if(parryTime <= 0f){
                             parryHealth = d[ihealth];
@@ -247,7 +235,6 @@ public class EmpathyUnit extends UnitEntity{
                     }
                 }else{
                     if(d[iinvFrme] <= 0f){
-                        //super.damage(amount);
                         superDamage(amount);
                         d[iinvFrme] = 3f;
                     }
@@ -256,12 +243,12 @@ public class EmpathyUnit extends UnitEntity{
 
             @Override
             protected void moveFixed(float mx, float my){
-                //super.moveFixed(mx, my);
                 x += mx;
                 y += my;
                 d[ix] += mx;
                 d[iy] += my;
             }
+
             @Override
             protected void moveFixedSlow(float mx, float my){
                 trueVel.x *= 0.25f;
@@ -305,7 +292,6 @@ public class EmpathyUnit extends UnitEntity{
                     EmpathyDamage.addEmpathy(this);
                 }
                 super.add();
-                //super.super.add
             }
 
             @Override
@@ -336,8 +322,6 @@ public class EmpathyUnit extends UnitEntity{
 
                 EmpathyUnit u1 = createUnit(o);
                 u1.setType(type);
-                //u1.team = tm[0];
-                u1.ammo = type.ammoCapacity;
                 u1.elevation = 1f;
                 u1.copyFields(this);
                 u1.team = tm[0];
@@ -359,6 +343,7 @@ public class EmpathyUnit extends UnitEntity{
             }
         };
     }
+
     private final static class EmpathyTransferData{
         float[] d;
         boolean dcy;
@@ -403,13 +388,6 @@ public class EmpathyUnit extends UnitEntity{
                 float mx = ar[idx + 2];
                 float my = ar[idx + 3];
 
-                /*
-                if(ar[idx + 1] == 0){
-                    moveVelocity(mx, my);
-                }else{
-                    moveFixed(mx, my);
-                }
-                 */
                 if(!Float.isNaN(mx) && !Float.isNaN(my)){
                     switch((int)ar[idx + 1]){
                         case 0 -> moveVelocity(mx, my);
@@ -489,9 +467,7 @@ public class EmpathyUnit extends UnitEntity{
             }
         }
 
-        //boolean chained = Core.input.keyTap(KeyCode.x);
         if(getTarget() instanceof Unit u && chainTime <= 0f && !isDecoy()){
-            //if(chained){
             Vars.world.getQuadBounds(Tmp.r1);
 
             if(chainTime > -1){
@@ -525,7 +501,6 @@ public class EmpathyUnit extends UnitEntity{
         if(parryTime > 0) parryTime -= Time.delta;
         if(autoParryTime > 0) autoParryTime -= Time.delta;
         updateSpc();
-        //stunTimer = Math.max(0f, stunTimer - Time.delta);
         if(!parryLasers.isEmpty()){
             parryLasers.removeAll(h -> {
                 h.time -= Time.delta;
@@ -545,24 +520,24 @@ public class EmpathyUnit extends UnitEntity{
     void updateDecoyDelay(){
         if(decoyDelay > 0) decoyDelay -= Time.delta;
     }
+
     void updateSpc(){
         if(invFrames > 0) invFrames -= Time.delta;
         stunTimer2 = Math.max(0f, stunTimer2 - Time.delta);
     }
 
     void updateDamageTaken(float amount){
-        //private float damageTaken, maxDamageTaken;
         damageTaken += amount;
         maxDamageTaken = Math.max(maxDamageTaken, damageTaken);
         damageDelay = 60f;
 
-        //1000000f
         if(decoyDelay <= 0f && (damageTaken >= 700000f || EmpathyDamage.isNaNInfinite(damageTaken, maxDamageTaken))){
             duplicate();
             damageTaken = 0f;
             maxDamageTaken = 0f;
         }
     }
+
     void updateDamageTaken(){
         if(damageDelay <= 0f){
             if(damageTaken > 0 && maxDamageTaken > 0){
@@ -575,6 +550,7 @@ public class EmpathyUnit extends UnitEntity{
             damageDelay -= Time.delta;
         }
     }
+
     int getCountDown(){
         for(EmpathyAI ai : attackAIs){
             if(ai instanceof CountDownAttack cd){
@@ -583,6 +559,7 @@ public class EmpathyUnit extends UnitEntity{
         }
         return 0;
     }
+
     void setCountDown(int c){
         for(EmpathyAI ai : attackAIs){
             if(ai instanceof CountDownAttack cd){
@@ -595,6 +572,7 @@ public class EmpathyUnit extends UnitEntity{
         if(activeMovement == null) return null;
         return activeMovement.getTarget();
     }
+
     void retarget(){
         activeMovement.retarget();
     }
@@ -651,6 +629,7 @@ public class EmpathyUnit extends UnitEntity{
         }
         nearbyScan -= Time.delta;
     }
+
     protected void updateTrueValues(){
         if(stunTimer <= 0f){
             tx += trueVel.x * Time.delta;
@@ -692,18 +671,8 @@ public class EmpathyUnit extends UnitEntity{
             }
         }
     }
+
     private void updateBoundLimit(){
-        /*
-        float fbounds = Vars.finalWorldBounds / 1.5f;
-
-        Rect r2 = Tmp.r2.set(-fbounds, -fbounds, Vars.world.width() * Vars.tilesize + fbounds * 2, Vars.world.height() * Vars.tilesize + fbounds * 2);
-        
-        x = Mathf.clamp(x, r2.x, r2.x + r2.width);
-        y = Mathf.clamp(y, r2.y, r2.y + r2.height);
-        tx = x;
-        ty = y;
-        */
-
         if(decoyTime < 7f * 60){
             decoyTime += Time.delta;
             if(decoyTime >= 5f * 60){
@@ -723,7 +692,6 @@ public class EmpathyUnit extends UnitEntity{
         if(dst > 0.001f) moveDistances += Math.max(dst, 16f / 5f);
         Vec2 v = Tmp.v1.set(x, y).sub(trailX, trailY).limit(16f);
         while(moveDistances > 0){
-            //Effect
             float ang = Mathf.slerp(ltrot, rotation, m / dst);
             if(activeAttack.canTrail() && activeMovement.canTrail()) FlameFX.empathyTrail.at(trailX, trailY, ang, Tmp.c1.set(m / 16f, 0f, 0f));
 
@@ -736,36 +704,17 @@ public class EmpathyUnit extends UnitEntity{
         ltrot = rotation;
     }
 
-    /*
-    @Override
-    public void impulse(float x, float y){
-        if(stunCount > 5 || (!activeAttack.canKnockback() || !activeMovement.canKnockback())) return;
-
-        x /= (stunCount + 1f);
-        y /= (stunCount + 1f);
-
-        super.impulse(x, y);
-
-        //speed * (1f - Mathf.pow(1f - drag, lifetime)
-        float range = vel.len() * (1f - Mathf.pow(1f - drag, 120f)) / drag;
-        if(range > 100f && stunTimer2 <= 0f){
-            stunTimer2 = 5f * 60f * Mathf.pow(stunCount + 1, 1.5f);
-            stunCount++;
-            stunTimer = 120f;
-        }
-    }
-    */
-
     protected void moveVelocity(float vx, float vy){
         trueVel.add(vx, vy);
     }
+
     protected void moveFixed(float mx, float my){
-        //float d = Time.delta;
         x += mx;
         y += my;
         tx += mx;
         ty += my;
     }
+
     protected void moveFixedSlow(float mx, float my){
         trueVel.x *= 0.25f;
         trueVel.y *= 0.25f;
@@ -775,6 +724,7 @@ public class EmpathyUnit extends UnitEntity{
         tx += mx;
         ty += my;
     }
+
     protected void trueRotateTo(float angle, float speed){
         trot = rotation = Angles.moveToward(trot, angle, speed);
     }
@@ -782,6 +732,7 @@ public class EmpathyUnit extends UnitEntity{
     void move(float priority, int type, float mx, float my){
         moves.add(priority, type, mx, my);
     }
+
     void rotate(float priority, float ang, float speed){
         rotates.add(priority, ang, speed);
     }
@@ -804,7 +755,6 @@ public class EmpathyUnit extends UnitEntity{
             parryLasers.add(h);
 
             if(autoParryTime <= 0f){
-                //parry();
                 queueParry();
             }
         }
@@ -909,7 +859,6 @@ public class EmpathyUnit extends UnitEntity{
 
         for(LaserBulletHolder pr : parryLasers){
             if(FlameOutSFX.inst.getBulletDps(pr.type) > scr){
-                //strType = pr.type;
                 strP = pr;
                 strb = null;
             }
@@ -960,6 +909,7 @@ public class EmpathyUnit extends UnitEntity{
             parryLasers.clear();
         }
     }
+
     void parryS(){
         trueHealth = Math.max(trueHealth, parryHealth);
         invFrames = Math.max(invFrames, 6f);
@@ -983,16 +933,6 @@ public class EmpathyUnit extends UnitEntity{
         }
     }
 
-    /*
-    @Override
-    public void heal(float amount){
-        if(EmpathyDamage.isNaNInfinite(amount)) amount = 0f;
-        amount = Math.max(amount, 0f);
-        super.heal(amount);
-        trueHealth += amount;
-    }
-    */
-
     void trueDamage(float amount){
         if(!isDecoy()){
             updateDamageTaken(Math.max(0f, amount));
@@ -1000,7 +940,6 @@ public class EmpathyUnit extends UnitEntity{
         if(EmpathyDamage.isNaNInfinite(amount)) amount = 0f;
         if(!isDecoy()){
             if(invFrames <= 0f){
-                //float cdamage = Mathf.clamp(amount, 0f, 100f / 900f);
                 float cdamage = Mathf.clamp(amount, 0f, 100f / 500f);
                 if(parryTime <= 0f){
                     parryHealth = trueHealth;
@@ -1025,7 +964,6 @@ public class EmpathyUnit extends UnitEntity{
     }
 
     void initAIs(){
-        //movementAIs.addAll(new BulletHellMove().set(this));
         movementAIs.addAll(
                 new BulletHellMove().set(this),
                 new OrbitMove().set(this),
@@ -1057,11 +995,11 @@ public class EmpathyUnit extends UnitEntity{
                 new SurroundLaserAttack().set(this)
         );
     }
+
     void initDecoyAIs(){
         movementAIs.addAll(
                 new OrbitMove().set(this),
                 new RandomTeleport().set(this)
-                //new TeleSwapMove().set(this)
         );
 
         attackAIs.addAll(
@@ -1075,49 +1013,6 @@ public class EmpathyUnit extends UnitEntity{
                 new MagicAttack().set(this)
         );
     }
-
-    /*
-    @Override
-    public void add(){
-        if(!added && !initialized){
-            trueHealth = health;
-            trueMaxHealth = maxHealth;
-            trueTeam = team;
-
-            trailX = tx = x;
-            trailY = ty = y;
-            ltrot = trot = rotation;
-            trueDrag = drag;
-            trueController = controller;
-
-            initAIs();
-
-            randAI(true, false);
-            randAI(false, false);
-
-            initialized = true;
-
-            EmpathyDamage.addEmpathy(this);
-        }
-        super.add();
-    }
-
-    @Override
-    public void remove(){
-        if(trueHealth <= 0f || decoy){
-            if(!decoy){
-                EmpathyDamage.removeEmpathy(this);
-            }
-            for(EmpathyAI ai : attackAIs){
-                ai.stopSounds();
-            }
-            for(EmpathyAI ai : movementAIs){
-                ai.stopSounds();
-            }
-            super.remove();
-        }
-    }
-    */
 
     @Override
     public void destroy(){
@@ -1188,7 +1083,6 @@ public class EmpathyUnit extends UnitEntity{
         EmpathyUnit u = new EmpathyUnit();
         u.team = team;
         u.setType(type);
-        u.ammo = type.ammoCapacity;
         u.elevation = 1f;
         u.copyFields(this);
         u.decoyDelay = 2f * 60;
@@ -1220,7 +1114,6 @@ public class EmpathyUnit extends UnitEntity{
             if(ai.weight() > 0) c++;
         }
         for(EmpathyAI ai : ais){
-            //ai.aiUsages = Math.max(0f, ai.aiUsages - 1f / c);
             ai.aiUsages *= 1f / c;
         }
     }
@@ -1236,7 +1129,6 @@ public class EmpathyUnit extends UnitEntity{
     }
 
     boolean targetLowHealth(){
-        //activeMovement == null || 
         if(!(getTarget() instanceof Healthc h)) return false;
         float health = EmpathyDamage.getHealth(getTarget());
         if(Float.isNaN(health)){
@@ -1248,9 +1140,11 @@ public class EmpathyUnit extends UnitEntity{
 
         return health <= 0.3f;
     }
+
     boolean useLethal(){
         return targetLowHealth() || battleTime > 4f * 60f * 60f || nearestTotalHealth >= 2000000 || (attackAIChanges % 7) >= 6;
     }
+
     float extraLethalScore(){
         return 10f / Math.max(0.000001f, getTargetHealthFract());
     }
@@ -1260,7 +1154,6 @@ public class EmpathyUnit extends UnitEntity{
             randAI.clear();
             for(EmpathyAI ai : attackAIs){
                 float use = 1f + (ai.aiUsages / 2f);
-                //randAI.add(ai, Math.max(ai.weight() / use, 1f));
                 randAI.add(ai, ai.weight() > 0 ? Math.max(ai.weight() / use, 0.5f) : -1f);
             }
             EmpathyAI i = randAI.get();
@@ -1282,7 +1175,6 @@ public class EmpathyUnit extends UnitEntity{
         }else{
             randAI.clear();
             for(EmpathyAI ai : movementAIs){
-                //float use = 1f + (ai.aiUsages / 5f);
                 randAI.add(ai, ai.weight());
             }
             EmpathyAI i = randAI.get();
@@ -1305,9 +1197,7 @@ public class EmpathyUnit extends UnitEntity{
             }
             if(ai != activeAttack){
                 if(activeAttack != null){
-                    //activeAttack.end();
                     activeAttack.quickSwap = false;
-                    //updateUsages
                     activeAttack.endOnce();
                 }
                 activeAttack = ai;
@@ -1326,7 +1216,6 @@ public class EmpathyUnit extends UnitEntity{
                 }
 
                 Teamc target = activeMovement != null ? activeMovement.getTarget() : null;
-                //if(activeMovement != null) activeMovement.end();
                 activeMovement = ai;
                 if(target != null) activeMovement.setTarget(target);
                 ai.init();
