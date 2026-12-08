@@ -5,7 +5,6 @@ import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.graphics.gl.*;
 import arc.math.*;
-import arc.util.*;
 
 public class FixedSpriteBatch extends SpriteBatch{
     public static FixedSpriteBatch batch;
@@ -23,6 +22,7 @@ public class FixedSpriteBatch extends SpriteBatch{
         Draw.proj(proj);
         Draw.trans(trans);
     }
+
     public static void endSwap(){
         Draw.flush();
         Core.batch = lastBatch;
@@ -33,22 +33,27 @@ public class FixedSpriteBatch extends SpriteBatch{
     }
 
     public void setFixedAlpha(float a){
-        super.setMixColor(Tmp.c1.set(a, a, a, a));
+        setPackedMixColor(Color.toFloatBits(a, a, a, a));
     }
+
     public void setFixedShader(Shader shader){
         super.setShader(shader, true);
     }
+
     public void setFixedBlending(Blending blending){
         super.setBlending(blending);
     }
 
-    @Override
+    protected void setMixColor(float r, float g, float b, float a){}
+
     protected void setMixColor(Color tint){}
+
     @Override
     protected void setPackedMixColor(float packedColor){}
 
     @Override
     protected void setBlending(Blending blending){}
+
     @Override
     protected void setShader(Shader shader, boolean apply){}
 }
