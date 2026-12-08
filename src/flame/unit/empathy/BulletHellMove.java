@@ -30,7 +30,6 @@ public class BulletHellMove extends FollowStrongest{
 
     static Seq<Bullet> bullets = new Seq<>();
     static Seq<Unit> unitBullets = new Seq<>();
-    static Seq<Velc> hbullets = new Seq<>();
     static Rect trect = new Rect();
     
     Vec2 randomMovement = new Vec2();
@@ -67,6 +66,28 @@ public class BulletHellMove extends FollowStrongest{
         }
 
         if(harassmentTime < 16 && unit.activeMovement != this) updateAutoParry();
+    }
+
+    static boolean isPositionClear(Bullet ignoreBullet, Unit ignoreUnit, float cx, float cy, float radius, float tdel){
+        for(Bullet b2 : bullets){
+            if(b2 != ignoreBullet){
+                float bmx = b2.x + b2.vel.x * tdel;
+                float bmy = b2.y + b2.vel.y * tdel;
+                if(Mathf.within(bmx, bmy, cx, cy, radius)){
+                    return false;
+                }
+            }
+        }
+        for(Unit u2 : unitBullets){
+            if(u2 != ignoreUnit){
+                float bmx = u2.x + u2.vel.x * tdel;
+                float bmy = u2.y + u2.vel.y * tdel;
+                if(Mathf.within(bmx, bmy, cx, cy, radius)){
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @Override
@@ -149,7 +170,6 @@ public class BulletHellMove extends FollowStrongest{
 
         bullets.clear();
         unitBullets.clear();
-        hbullets.clear();
         Rect r = trect.setCentered(unit.x + moveX, unit.y + moveY, range * 2);
 
         Arrays.fill(left, range);
@@ -161,7 +181,6 @@ public class BulletHellMove extends FollowStrongest{
         Groups.bullet.intersect(r.x, r.y, r.width, r.height, b -> {
             if(unit.within(b, range + b.hitSize / 2f) && b.team != unit.team){
                 bullets.add(b);
-                hbullets.add(b);
                 
                 float dst = unit.dst(b);
                 float speed = dst / 14f;
@@ -170,17 +189,8 @@ public class BulletHellMove extends FollowStrongest{
                 float by = b.y + b.vel.y * speed;
                 float ang = Utils.angleDistSigned(unit.angleTo(bx, by), unit.rotation);
                 if(Float.isNaN(ang)) ang = 0;
-                //float ang = Utils.angleDistSigned(unit.rotation, unit.angleTo(b));
                 float at = Mathf.angle(dst, b.hitSize / 2f + 10f);
 
-                /*
-                int aidx = Mathf.clamp((int)(Math.abs(ang / 180f) * visionResolution), 0, visionResolution - 1);
-                if(ang > 0){
-                    right[aidx] = Math.min(right[aidx], dst - b.hitSize / 2f);
-                }else{
-                    left[aidx] = Math.min(left[aidx], dst - b.hitSize / 2f);
-                }
-                */
                 int isize = Math.max((int)((at * 2) / visionResolution), 1);
                 if(isize % 2 == 0) isize++;
                 for(int i = 0; i < isize; i++){
@@ -200,15 +210,11 @@ public class BulletHellMove extends FollowStrongest{
                         left[aidx] = Math.min(left[aidx], dst - b.hitSize / 2f);
                     }
                 }
-
-                //int aidx = (int)((ang / 360f) * visionResolution) % visionResolution;
-                //visNearest[aidx] = Math.min(visNearest[aidx], unit.dst(b) - b.hitSize / 2f);
             }
         });
         Groups.unit.intersect(r.x, r.y, r.width, r.height, u -> {
             if(unit.within(u, range + u.hitSize / 2f) && u.team != unit.team && (u.controller() instanceof MissileAI || u instanceof TimedKillUnit)){
                 unitBullets.add(u);
-                hbullets.add(u);
 
                 float dst = unit.dst(u);
                 float speed = dst / 14f;
@@ -217,7 +223,6 @@ public class BulletHellMove extends FollowStrongest{
                 float by = u.y + u.vel.y * speed;
                 float ang = Utils.angleDistSigned(unit.angleTo(bx, by), unit.rotation);
                 if(Float.isNaN(ang)) ang = 0;
-                //float ang = Utils.angleDistSigned(unit.rotation, unit.angleTo(b));
                 float at = Mathf.angle(dst, u.hitSize / 2f + 10f);
 
                 int isize = Math.max((int)((at * 2) / visionResolution), 1);
@@ -246,7 +251,6 @@ public class BulletHellMove extends FollowStrongest{
         if(visionIdx != 0 && visionAngle != -400){
             float angle = unit.rotation + visionAngle;
             Vec2 v = Tmp.v1.trns(angle, 3f);
-            //float sx = Mathf.sinDeg(angle) * 5f, sy = Mathf.cosDeg(angle) * 5f;
             moveX += v.x;
             moveY += v.y;
             casualMovement = false;
@@ -286,7 +290,6 @@ public class BulletHellMove extends FollowStrongest{
             float ddst = unit.dst(strongest);
             float mscl = !unit.within(strongest, rangew) ? 1f : 0.25f;
             float ddd = Mathf.clamp((ddst - rangew) / 12f, -1, 1);
-            //!unit.within(strongest, rangew)
             moveX += (v.x * 12f * fout * ddd * mscl) * Time.delta;
             moveY += (v.y * 12f * fout * ddd * mscl) * Time.delta;
             limit = Math.max(limit, 14f * fout * ddd);
@@ -309,18 +312,6 @@ public class BulletHellMove extends FollowStrongest{
             float unity = unit.y + moveY + amoveY;
 
             for(Bullet b : bullets){
-                //
-                /*
-                let mass = ent.mass() + e.mass();
-                let dst = Mathf.dst(ent.x, ent.y, e.x, e.y);
-                if(dst <= 0) return;
-                let delta = ((ent.hitsize() + e.hitsize()) - dst) * (e.mass() / mass);
-                let dx = ((ent.x - e.x) / dst) * delta;
-                let dy = ((ent.y - e.y) / dst) * delta;
-                ent.nx += dx * 2;
-                ent.ny += dy * 2;
-                ent.nmc++;
-                */
                 float bx = b.x + b.vel.x * tdel;
                 float by = b.y + b.vel.y * tdel;
 
@@ -333,17 +324,7 @@ public class BulletHellMove extends FollowStrongest{
                 float dst = Mathf.dst(unitx, unity, bx, by);
                 if(dst <= size + s && dst > 0){
                     Tmp.v1.trns(unit.angleTo(b), 0f, (Tmp.v2.x > 0 ? 1 : -1) * (size + s));
-                    boolean valid = true;
-                    for(Velc b2 : hbullets){
-                        if(b2 != b){
-                            float bmx = b2.x() + b2.vel().x * tdel;
-                            float bmy = b2.y() + b2.vel().y * tdel;
-                            if(Mathf.within(bmx, bmy, b.x + Tmp.v1.x, b.y + Tmp.v1.y, (size + s) - 0.1f)){
-                                valid = false;
-                                break;
-                            }
-                        }
-                    }
+                    boolean valid = isPositionClear(b, null, b.x + Tmp.v1.x, b.y + Tmp.v1.y, (size + s) - 0.1f, tdel);
 
                     float delta = (size + s) - dst;
                     if(valid){
@@ -361,7 +342,6 @@ public class BulletHellMove extends FollowStrongest{
                 }
             }
             for(Unit b : unitBullets){
-                //
                 float bx = b.x + b.vel.x * tdel;
                 float by = b.y + b.vel.y * tdel;
 
@@ -374,17 +354,7 @@ public class BulletHellMove extends FollowStrongest{
                 float dst = Mathf.dst(unitx, unity, bx, by);
                 if(dst <= size + s && dst > 0){
                     Tmp.v1.trns(unit.angleTo(b), 0f, (Tmp.v2.x > 0 ? 1 : -1) * (size + s));
-                    boolean valid = true;
-                    for(Velc b2 : hbullets){
-                        if(b2 != b){
-                            float bmx = b2.x() + b2.vel().x * tdel;
-                            float bmy = b2.y() + b2.vel().y * tdel;
-                            if(Mathf.within(bmx, bmy, b.x + Tmp.v1.x, b.y + Tmp.v1.y, (size + s) - 0.1f)){
-                                valid = false;
-                                break;
-                            }
-                        }
-                    }
+                    boolean valid = isPositionClear(null, b, b.x + Tmp.v1.x, b.y + Tmp.v1.y, (size + s) - 0.1f, tdel);
 
                     float delta = (size + s) - dst;
                     if(valid){
@@ -401,8 +371,6 @@ public class BulletHellMove extends FollowStrongest{
                     hit = true;
                 }
             }
-            //moveX += mx / iter;
-            //moveY += my / iter;
             amoveX += mx / iter;
             amoveY += my / iter;
         }
@@ -422,7 +390,6 @@ public class BulletHellMove extends FollowStrongest{
             moveY = Tmp.v1.y;
         }
         unit.move(2f, 2, moveX, moveY);
-        //if(casualMovement) updateBasicMovements();
         if(casualMovement) switchTime = 0f;
 
         switchTime += Time.delta;
@@ -451,7 +418,6 @@ public class BulletHellMove extends FollowStrongest{
             randomMovementTime = Mathf.random(60f, 150f);
         }
         if(randomMovement.len() > 0.001f && strongest != null){
-            //
             unit.rotate(0.5f, randomMovement.angle(), 5f);
             unit.move(2.1f, 0, randomMovement.x, randomMovement.y);
         }
@@ -548,12 +514,10 @@ public class BulletHellMove extends FollowStrongest{
                 if(leftV > rightV){
                     for(int i = 0; i < visionResolution; i++){
                         float v = left[i];
-                        // && i < visionResolution / 2
                         if(v >= min * 0.8f && (i < visionResolution / 2 || within)){
                             validVision.add(i);
                         }
                     }
-                    //validVision
                     int idx = validVision.random();
                     visionLength = left[idx];
                     visionIdx = -(idx + 1);
@@ -564,7 +528,6 @@ public class BulletHellMove extends FollowStrongest{
                             validVision.add(i);
                         }
                     }
-                    //validVision
                     int idx = validVision.random();
                     visionLength = right[idx];
                     visionIdx = (idx + 1);
@@ -589,9 +552,7 @@ public class BulletHellMove extends FollowStrongest{
         TurretBuild turretShooter;
         float forgetTime = 0f;
 
-        //x, y, rotation, length, ...
         final static FloatSeq returnSeq = new FloatSeq();
-        //x, y, rotation
         final static FloatSeq shoots = new FloatSeq();
         final static float maxBulletSpeed = 15f;
 
