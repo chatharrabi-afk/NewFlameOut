@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins{
     java
 }
@@ -10,23 +12,21 @@ sourceSets.main{
 // Valid values:
 // - latest: depend on the latest release of mindustry
 // - be: depend on the very latest commit of mindustry
-// - v<number>: depend on a specific version
-val mindustryVersion = "v160"
+// - v<number>: depend on a specific version (e.g. v160.8)
+val mindustryVersion = "v160.8"
 val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 val sdkRoot: String? = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
 val projectName = project.name
 
 repositories{
-    mavenCentral()
-
-    //Downloads the dependencies JAR file from Mindustry releases; does not use any real repository. Surprisingly, this is the most reliable option.
+    // Downloads the dependencies JAR file from Mindustry releases on GitHub first to avoid Maven Central rate limits (429).
     ivy{
         url = uri("https://github.com/")
         patternLayout{
             val pattern = when(mindustryVersion){
-                "latest" -> "/[organisation]/[module]/releases/[revision]/download/dependencies.jar" //latest stable release
-                "be" -> "/[organisation]/[module]/releases/download/master/[revision].jar" //latest commit (BE)
-                else -> "/[organisation]/[module]/releases/download/[revision]/dependencies.jar" //specific release
+                "latest" -> "/[organisation]/[module]/releases/[revision]/download/dependencies.jar"
+                "be" -> "/[organisation]/[module]/releases/download/master/[revision].jar"
+                else -> "/[organisation]/[module]/releases/download/[revision]/dependencies.jar"
             }
             val path = pattern.substring(0, pattern.lastIndexOf('/'))
 
@@ -37,13 +37,14 @@ repositories{
 
         content{
             if(mindustryVersion == "be"){
-                //BE artifact version is always 'latest'
                 includeVersion("Anuken", "MindustryBuilds", "latest")
             }else{
                 includeVersion("Anuken", "Mindustry", mindustryVersion)
             }
         }
     }
+
+    mavenCentral()
 }
 
 java{
@@ -64,6 +65,7 @@ tasks.jar{
 
     from(projectDir){
         include("mod.hjson")
+        include("mod.json")
         include("icon.png")
     }
 
@@ -86,7 +88,7 @@ val jarAndroid = tasks.register("jarAndroid"){
             ?.firstOrNull{ File(it, "android.jar").exists() }
             ?: throw GradleException("No android.jar found. Ensure that you have an Android platform installed.")
 
-        //collect dependencies needed for desugaring
+        // Collect dependencies needed for desugaring
         val classpath = (configurations.compileClasspath.get().files +
                 configurations.runtimeClasspath.get().files +
                 File(platformRoot, "android.jar"))
@@ -101,7 +103,6 @@ val jarAndroid = tasks.register("jarAndroid"){
             add("${projectName}Desktop.jar")
         }
 
-        //dex and desugar files - this requires d8 in your PATH
         val exitCode = ProcessBuilder(command)
             .directory(layout.buildDirectory.dir("libs").get().asFile)
             .inheritIO()
