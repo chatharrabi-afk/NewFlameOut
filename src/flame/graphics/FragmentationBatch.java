@@ -8,6 +8,7 @@ import arc.graphics.g2d.*;
 import arc.graphics.gl.*;
 import arc.math.*;
 import arc.mock.*;
+import arc.util.*;
 import flame.effects.*;
 import flame.effects.Fragmentation.*;
 import mindustry.entities.*;
@@ -24,7 +25,6 @@ public class FragmentationBatch extends Batch{
     public boolean useAlt = true, genGore = false;
     public float resScale = 1f, islandScl = 1f;
     public Sound sound = null;
-    //public Floatc2 altFunc = (x, y) -> {};
     static TextureRegion circle;
     static GL20 mock = new MockGL20();
 
@@ -56,15 +56,15 @@ public class FragmentationBatch extends Batch{
         sound = null;
     }
 
-
     @Override
     protected void setMixColor(Color tint){
 
     }
-    @Override
+
     protected void setMixColor(float r, float g, float b, float a){
 
     }
+
     @Override
     protected void setPackedMixColor(float packedColor){
 
@@ -72,45 +72,32 @@ public class FragmentationBatch extends Batch{
 
     @Override
     protected void draw(Texture texture, float[] spriteVertices, int offset, int count){
-        //does nothing
     }
 
     @Override
     protected void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height, float rotation){
-        if(color.a <= 0.9f || region == updateCircle() || blending != Blending.normal || region == Core.atlas.white() || !region.found()) return;
+        Color currentColor = Tmp.c1.abgr8888(colorPacked);
+        if(currentColor.a <= 0.9f || region == updateCircle() || blending != Blending.normal || region == Core.atlas.white() || !region.found()) return;
 
-        //int dim = Math.max(region.width, region.height);
         float dim = Math.max(width, height) / Draw.scl;
 
-        //float midX = (width / 2f) * region.scl();
-        //float midY = (height / 2f) * region.scl();
         float midX = (width / 2f);
         float midY = (height / 2f);
 
-        //float worldOriginX = originX;
-        //float worldOriginY = originY;
-
-        //Fix alignment
         float cos = Mathf.cosDeg(rotation);
         float sin = Mathf.sinDeg(rotation);
         float dx = midX - originX;
         float dy = midY - originY;
-        //float dx = originX - midX;
-        //float dy = originY - midY;
-        //float dx = -midX;
-        //float dy = -midY;
 
         float bx = (cos * dx - sin * dy) + (x + originX);
         float by = (sin * dx + cos * dy) + (y + originY);
-        //float bx = (cos * dx - sin * dy) + (x + Math.abs(midX * cos - midY * sin));
-        //float by = (sin * dx + cos * dy) + (y + Math.abs(midX * sin + midY * cos));
 
         if(dim >= (4 * 32) || !useAlt){
             Fragmentation frag = Fragmentation.generate(bx, by, rotation, width, height, z, baseElevation, resScale, islandScl, region, genGore ? fr -> {
                 fragFunc.get(fr);
                 fr.generateGore();
             } : fragFunc);
-            frag.drawnColor.set(color);
+            frag.drawnColor.set(currentColor);
             if(genGore) frag.goreColor.set(goreColor);
             if(trailEffect != null) frag.trailEffect = trailEffect;
             if(explosionEffect != null) frag.explosionEffect = explosionEffect;
@@ -128,7 +115,6 @@ public class FragmentationBatch extends Batch{
 
     }
 
-    @Override
     protected void setShader(Shader shader, boolean apply){
     }
 
