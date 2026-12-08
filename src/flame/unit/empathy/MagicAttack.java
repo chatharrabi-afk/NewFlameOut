@@ -77,7 +77,6 @@ public class MagicAttack extends AttackAI{
         
         Vec2 vec = Tmp.v1.set(target).sub(unit);
         Vec2 vel = unit.trueVelocity();
-        //float dstt = unit.dst(strongest);
         float dstt = Mathf.dst(unit.x + vel.x, unit.y + vel.y, target.x(), target.y());
         float len = (dstt - dst) / 150f;
         vec.setLength(Math.min(Math.abs(len), 1f));
@@ -115,8 +114,6 @@ public class MagicAttack extends AttackAI{
                     CountDownAttack.updateBigLaser(unit.team, vx, vy, rotation, fout);
                     CountDownAttack.updateBigLaser(unit.team, vx, vy, rotation + ang, fin * fout);
                     CountDownAttack.updateBigLaser(unit.team, vx, vy, rotation - ang, fin * fout);
-
-                    //CountDownAttack.updateBigLaser(unit.team, vx, vy, rotation, fout);
                 }
 
                 laserInterval = 0f;
@@ -131,7 +128,7 @@ public class MagicAttack extends AttackAI{
                     Tmp.v5.trns(rotation, 200f).add(unit.x, unit.y);
                     FlameFX.shootShockWave.at(Tmp.v5.x, Tmp.v5.y, rotation, 390f);
 
-                    Sounds.laserblast.play(1f, 0.5f, 0f);
+                    Sounds.laser.play(1f, 0.5f, 0f);
 
                     impact = true;
                 }
@@ -193,7 +190,7 @@ public class MagicAttack extends AttackAI{
 
                         FlameBullets.pin.create(unit, unit.team, v.x, v.y, ang);
                     }
-                    Sounds.missile.at(unit.x, unit.y, 2f);
+                    Sounds.shootBig.at(unit.x, unit.y, 2f);
 
                     shots2++;
                     reload2 = 15f;
@@ -203,7 +200,7 @@ public class MagicAttack extends AttackAI{
 
                     Bullet b = FlameBullets.tracker.create(unit, unit.team, of.x, of.y, rotation);
                     b.data = unit.getTarget();
-                    Sounds.missile.at(of.x, of.y, 2.5f);
+                    Sounds.shootBig.at(of.x, of.y, 2.5f);
 
                     reload3 = 3f;
                 }
@@ -241,7 +238,6 @@ public class MagicAttack extends AttackAI{
                 CountDownAttack.drawBigLaser(vx, vy, rotation - ang, fin * fout);
             }
 
-            //CountDownAttack.drawBigLaser(vx, vy, rotation, fin * fout);
             CountDownAttack.drawBigLaser(vx, vy, rotation, fout);
         }
     }
@@ -250,7 +246,6 @@ public class MagicAttack extends AttackAI{
     void draw(){
         float fin = Mathf.clamp(time / 240f);
         float fin2 = Mathf.curve(fin, 0f, 0.6f);
-        //float fin3 = Mathf.clamp(time / 240f, 0f, 3f);
         float fin4 = Mathf.clamp((time / 240f) / 3f);
         float angle2 = chargeTime;
 
@@ -290,7 +285,6 @@ public class MagicAttack extends AttackAI{
         EmpathySpawner.progressiveStar(0f, 0f, 180f, angle2, 3, 1, fin);
 
         float dz = Draw.z();
-        //Draw.z(dz + fin * 7f);
         for(int i = 0; i < 4; i++){
             float rot = i * 90f + angle2;
             Tmp.v1.trns(rot, 180f);
@@ -310,7 +304,6 @@ public class MagicAttack extends AttackAI{
 
         Tmp.v1.trns(rotation, 40f * Mathf.sinDeg(Interp.pow2.apply(fin2) * 90f));
         GraphicUtils.draw3DEnd(unit.x + Tmp.v1.x, unit.y + Tmp.v1.y, 0f, -65f * Interp.pow2.apply(fin2) - 10f * Interp.pow2.apply(fin), -rotation - 90f, () -> {});
-        //Draw.z((Layer.bullet + Layer.effect) / 2f);
         Draw.z((Layer.bullet + Layer.effect) / 2f);
         if(useLethal) drawLasers();
         Draw.z(origZ);
