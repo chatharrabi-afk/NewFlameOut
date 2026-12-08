@@ -39,10 +39,11 @@ public class CutBatch extends Batch{
     protected void setMixColor(Color tint){
 
     }
-    @Override
+
     protected void setMixColor(float r, float g, float b, float a){
 
     }
+
     @Override
     protected void setPackedMixColor(float packedColor){
 
@@ -93,7 +94,6 @@ public class CutBatch extends Batch{
 
     }
 
-    @Override
     protected void setShader(Shader shader, boolean apply){}
 
     public static class RejectedRegion{
