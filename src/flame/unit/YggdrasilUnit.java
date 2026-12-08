@@ -19,7 +19,7 @@ public class YggdrasilUnit extends UnitEntity{
 
     int tentacleIdx = 0;
     float tentacleReload = 0f;
-    
+
     final static int groupSize = 4;
 
     @Override
@@ -35,17 +35,9 @@ public class YggdrasilUnit extends UnitEntity{
     @Override
     public void update(){
         float maxProg = 0f;
-        //int lastGroup = Mathf.mod(group - (groupSize / 2 + 1), groupSize);
         int cgroup = Mathf.mod(group, groupSize);
 
         for(YggdrasilLeg leg : legs){
-            //float adst = Mathf.clamp((Angles.angleDist(rotation, Angles.angle(x, y, leg.base.x, leg.base.y)) - (90f - 15f)) / (15f * 2f));
-            /*
-            if(leg.group == lastGroup){
-                maxProg = Math.max(maxProg, leg.getProgress(this) * adst);
-            }
-            */
-            
             if(leg.group != cgroup){
                 maxProg = Math.max(maxProg, leg.getProgress(this));
             }
@@ -58,7 +50,7 @@ public class YggdrasilUnit extends UnitEntity{
                 float c = 0.5f;
                 float f = (ir % 4) / 3f;
                 float cur = Mathf.curve(smoothProgress, c * f, (1f - c) + c * f);
-                
+
                 leg.updateMovement(this, cur);
                 ir++;
             }
@@ -67,10 +59,6 @@ public class YggdrasilUnit extends UnitEntity{
         if(smoothProgress >= (1f - 0.001f)){
             for(YggdrasilLeg leg : legs){
                 if(leg.group == cgroup){
-                    //leg.sourceX = leg.base.x;
-                    //leg.sourceY = leg.base.y;
-                    
-                    //leg.walkLength = Mathf.dst(x, y, leg.sourceX, leg.sourceY);
                     leg.end(this);
                 }
             }
@@ -85,11 +73,6 @@ public class YggdrasilUnit extends UnitEntity{
             t.update(this);
         }
         if(isShooting){
-            /*
-            for(YggdrasilTentacle t : tentacles){
-                t.shoot(aimX, aimY);
-            }
-            */
             YggdrasilTentacle t = tentacles.get(tentacleIdx);
             if(tentacleReload <= 0f && t.canShoot()){
                 t.shoot(aimX, aimY);
@@ -99,8 +82,6 @@ public class YggdrasilUnit extends UnitEntity{
             }
         }
         if(tentacleReload > 0) tentacleReload -= Time.delta;
-        
-        //Log.info(controller);
     }
 
     @Override
@@ -140,7 +121,6 @@ public class YggdrasilUnit extends UnitEntity{
 
             for(int i = 0; i < 24; i++){
                 YggdrasilTentacle t = new YggdrasilTentacle();
-                //t.set(this, (360f / 12f) * i);
                 t.set(this, Mathf.random(360f));
                 tentacles.add(t);
             }
