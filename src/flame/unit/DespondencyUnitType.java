@@ -75,7 +75,6 @@ public class DespondencyUnitType extends UnitType{
                     x = 45.75f;
                     y = 15.5f;
                     mirror = true;
-                    useAmmo = false;
 
                     reload = 3f * 60f;
 
@@ -86,7 +85,6 @@ public class DespondencyUnitType extends UnitType{
                     x = 54.5f;
                     y = -15f;
                     mirror = true;
-                    useAmmo = false;
 
                     continuous = true;
                     rotate = true;
@@ -95,7 +93,6 @@ public class DespondencyUnitType extends UnitType{
 
                     rotationLimit = 190f;
                     rotateSpeed = 3.5f;
-                    //rotateSpeed = 0.5f;
 
                     shootCone = 2f;
                     shootSound = FlameSounds.desLaser;
@@ -109,7 +106,6 @@ public class DespondencyUnitType extends UnitType{
                     y = -34f;
                     shootY = 12f;
                     mirror = true;
-                    useAmmo = false;
 
                     rotate = true;
                     alternate = true;
@@ -123,40 +119,11 @@ public class DespondencyUnitType extends UnitType{
                     bullet = new EndRailBulletType();
                 }},
 
-                /*
-                new EndFlameThrowerWeapon(this.name + "-flamethrower"){{
-                    //x = 47.75f;
-                    //y = 8f;
-                    x = 52.75f;
-                    y = 14f;
-                    shootY = 53.75f;
-                    layerOffset = -0.001f;
-                    mirror = true;
-                    alternate = false;
-                    useAmmo = false;
-
-                    minWarmup = 0.99f;
-                    shootWarmupSpeed = 0.06f;
-
-                    rotationLimit = 65f;
-                    rotateSpeed = 1f;
-                    rotate = true;
-
-                    shootCone = 80f;
-                    inaccuracy = 4f;
-                    reload = 3f;
-                    xRand = 4f;
-                    shoot.shots = 3;
-
-                    bullet = new EndFlameBulletType();
-                }},*/
-
                 new Weapon(this.name + "-cannon"){{
                     x = 56f;
                     y = -62.75f;
                     shootY = 12f;
                     mirror = true;
-                    useAmmo = false;
 
                     rotate = true;
                     alternate = true;
