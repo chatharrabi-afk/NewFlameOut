@@ -14,7 +14,6 @@ import mindustry.graphics.*;
 import mindustry.type.*;
 
 public class EndLauncherWeapon extends Weapon{
-    //x, y, rotation
     static float[] targets = {-8f, 0f, -45f,
                             12f, 10f, -35f,
                             25f, 20f, -25f,
@@ -32,8 +31,7 @@ public class EndLauncherWeapon extends Weapon{
         minWarmup = 0.99f;
         reload = 60f * 2.5f;
 
-        //shootSound = Sounds.missileSmall;
-        shootSound = Sounds.missile;
+        shootSound = Sounds.shootMissile;
         mountType = EndLauncherMount::new;
 
         bullet = new EndMissileBulletType();
@@ -84,7 +82,6 @@ public class EndLauncherWeapon extends Weapon{
     }
 
     void shootAlt(Unit unit, EndLauncherMount mount, float x, float y, float rot){
-        //mount.bullet = bullet.create(unit, shooter, unit.team, bulletX, bulletY, angle, -1f, (1f - velocityRnd) + Mathf.random(velocityRnd), lifeScl, null, mover, mount.aimX, mount.aimY);
         Bullet b = bullet.create(unit, unit.team, x, y, rot);
         b.aimX = mount.aimX;
         b.aimY = mount.aimY;
