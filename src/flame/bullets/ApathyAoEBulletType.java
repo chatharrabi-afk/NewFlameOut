@@ -53,14 +53,10 @@ public class ApathyAoEBulletType extends BulletType{
         damage = 5000f;
 
         drawSize = 2400f;
-
-        //instantDisappear = true;
     }
 
     public static void loadStatic(){
         Events.on(EventType.WorldLoadEvent.class, e -> {
-            //Groups.resize(-finalWorldBounds, -finalWorldBounds, tiles.width * tilesize + finalWorldBounds * 2, tiles.height * tilesize + finalWorldBounds * 2);
-
             exTree = new QuadTree<>(new Rect(-finalWorldBounds, -finalWorldBounds, world.width() * tilesize + finalWorldBounds * 2, world.height() * tilesize + finalWorldBounds * 2));
         });
     }
@@ -73,7 +69,6 @@ public class ApathyAoEBulletType extends BulletType{
 
     @Override
     public void init(Bullet b){
-        //
         Seq<ExplosionPoint> data = new Seq<>();
         b.data = data;
 
@@ -81,7 +76,6 @@ public class ApathyAoEBulletType extends BulletType{
 
         for(TeamData td : state.teams.present){
             if(td.team != b.team){
-                //
                 if(td.unitTree != null){
                     Utils.scanCone(td.unitTree, b.x, b.y, b.rotation(), length, 17f, u -> {
                         s = 0;
@@ -152,10 +146,8 @@ public class ApathyAoEBulletType extends BulletType{
     }
 
     void explode(Bullet b, float x, float y, float size, int count){
-        //Damage.damage();
         float s = size * 120f;
         float exDamage = (damage * 10f) / (1 + (count - 1) * 8f);
-        //float exDamage = 200000f * Mathf.clamp(1f - count / 15f);
         float exScl = Math.max(1f, 5f * (1f - count / 10f));
         Damage.damage(b.team, x, y, s, damage + exDamage, true, true, true, true, null);
         Rect r = Utils.r;
@@ -189,7 +181,7 @@ public class ApathyAoEBulletType extends BulletType{
         }
 
         FlameFX.aoeExplosion2.at(x, y, s);
-        Sounds.largeExplosion.at(x, y, Mathf.random(0.9f, 1.1f));
+        Sounds.explosionBig.at(x, y, Mathf.random(0.9f, 1.1f));
     }
 
     @SuppressWarnings("unchecked")
