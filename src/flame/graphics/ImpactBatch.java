@@ -15,6 +15,7 @@ public class ImpactBatch extends SpriteBatch{
     public boolean canChangeShader = true;
     boolean white = false;
     float[] svt = new float[1024 * SPRITE_SIZE];
+    float[] quadVerts = new float[SPRITE_SIZE];
 
     public static ImpactBatch batch;
     static Batch lastBatch;
@@ -25,7 +26,6 @@ public class ImpactBatch extends SpriteBatch{
     public static void beginSwap(){
         lastBatch = Core.batch;
         Mat proj = Draw.proj(), trans = Draw.trans();
-        //Draw.flush();
         Core.batch = batch;
         Draw.proj(proj);
         Draw.trans(trans);
@@ -36,7 +36,6 @@ public class ImpactBatch extends SpriteBatch{
     }
 
     public void setWhite(boolean w){
-        //if(white != w) flush();
         white = w;
     }
 
@@ -46,45 +45,21 @@ public class ImpactBatch extends SpriteBatch{
 
     @Override
     protected void draw(Texture texture, float[] spriteVertices, int offset, int count){
-        //super.draw(texture, spriteVertices, offset, count);
         float color = Color.whiteFloatBits;
         float mixColor = white ? Color.whiteFloatBits : Color.blackFloatBits;
 
-        for(int i = 0; i < Math.min(count, svt.length); i += VERTEX_SIZE){
-            svt[i] = spriteVertices[i];
-            svt[i + 1] = spriteVertices[i + 1];
+        int maxCount = Math.min(count, svt.length);
+        for(int i = 0; i < maxCount; i += VERTEX_SIZE){
+            int src = offset + i;
+            svt[i] = spriteVertices[src];
+            svt[i + 1] = spriteVertices[src + 1];
             svt[i + 2] = color;
-            svt[i + 3] = spriteVertices[i + 3];
-            svt[i + 4] = spriteVertices[i + 4];
+            svt[i + 3] = spriteVertices[src + 3];
+            svt[i + 4] = spriteVertices[src + 4];
             svt[i + 5] = mixColor;
         }
-        spriteVertices = svt;
-        count = Math.min(count, svt.length);
 
-        int verticesLength = vertices.length;
-        int remainingVertices = verticesLength;
-        if(texture != lastTexture){
-            switchTexture(texture);
-        }else{
-            remainingVertices -= idx;
-            if(remainingVertices == 0){
-                flush();
-                remainingVertices = verticesLength;
-            }
-        }
-        int copyCount = Math.min(remainingVertices, count);
-
-        System.arraycopy(spriteVertices, offset, vertices, idx, copyCount);
-        idx += copyCount;
-        count -= copyCount;
-        while(count > 0){
-            offset += copyCount;
-            flush();
-            copyCount = Math.min(verticesLength, count);
-            System.arraycopy(spriteVertices, offset, vertices, 0, copyCount);
-            idx += copyCount;
-            count -= copyCount;
-        }
+        super.draw(texture, svt, 0, maxCount);
 
         u = v = 0f;
         u2 = v2 = 1f;
@@ -93,16 +68,11 @@ public class ImpactBatch extends SpriteBatch{
 
     @Override
     protected void draw(TextureRegion region, float x, float y, float originX, float originY, float width, float height, float rotation){
-        Texture texture = region.texture;
-        if(texture != lastTexture){
-            switchTexture(texture);
-        }else if(idx == vertices.length || (heavyShader && idx >= SPRITE_SIZE)){
+        if(heavyShader && idx >= SPRITE_SIZE){
             flush();
         }
 
-        float[] vertices = this.vertices;
-        int idx = this.idx;
-        this.idx += SPRITE_SIZE;
+        float[] vertices = quadVerts;
 
         if(!Mathf.zero(rotation)){
             float worldOriginX = x + originX;
@@ -129,39 +99,36 @@ public class ImpactBatch extends SpriteBatch{
             float u2 = region.u2;
             float v2 = region.v;
 
-            //float color = this.colorPacked;
-            //float color = Color.whiteFloatBits;
             float color = useColor ? this.colorPacked : Color.whiteFloatBits;
-            //float color = white ? Color.whiteFloatBits : Color.blackFloatBits;
             float mixColor = white ? Color.whiteFloatBits : Color.blackFloatBits;
 
-            vertices[idx] = x1;
-            vertices[idx + 1] = y1;
-            vertices[idx + 2] = color;
-            vertices[idx + 3] = u;
-            vertices[idx + 4] = v;
-            vertices[idx + 5] = mixColor;
+            vertices[0] = x1;
+            vertices[1] = y1;
+            vertices[2] = color;
+            vertices[3] = u;
+            vertices[4] = v;
+            vertices[5] = mixColor;
 
-            vertices[idx + 6] = x2;
-            vertices[idx + 7] = y2;
-            vertices[idx + 8] = color;
-            vertices[idx + 9] = u;
-            vertices[idx + 10] = v2;
-            vertices[idx + 11] = mixColor;
+            vertices[6] = x2;
+            vertices[7] = y2;
+            vertices[8] = color;
+            vertices[9] = u;
+            vertices[10] = v2;
+            vertices[11] = mixColor;
 
-            vertices[idx + 12] = x3;
-            vertices[idx + 13] = y3;
-            vertices[idx + 14] = color;
-            vertices[idx + 15] = u2;
-            vertices[idx + 16] = v2;
-            vertices[idx + 17] = mixColor;
+            vertices[12] = x3;
+            vertices[13] = y3;
+            vertices[14] = color;
+            vertices[15] = u2;
+            vertices[16] = v2;
+            vertices[17] = mixColor;
 
-            vertices[idx + 18] = x4;
-            vertices[idx + 19] = y4;
-            vertices[idx + 20] = color;
-            vertices[idx + 21] = u2;
-            vertices[idx + 22] = v;
-            vertices[idx + 23] = mixColor;
+            vertices[18] = x4;
+            vertices[19] = y4;
+            vertices[20] = color;
+            vertices[21] = u2;
+            vertices[22] = v;
+            vertices[23] = mixColor;
         }else{
             float fx2 = x + width;
             float fy2 = y + height;
@@ -170,39 +137,40 @@ public class ImpactBatch extends SpriteBatch{
             float u2 = region.u2;
             float v2 = region.v;
 
-            //float color = this.colorPacked;
-            //float color = Color.whiteFloatBits;
             float color = useColor ? this.colorPacked : Color.whiteFloatBits;
             float mixColor = white ? Color.whiteFloatBits : Color.blackFloatBits;
 
-            vertices[idx] = x;
-            vertices[idx + 1] = y;
-            vertices[idx + 2] = color;
-            vertices[idx + 3] = u;
-            vertices[idx + 4] = v;
-            vertices[idx + 5] = mixColor;
+            vertices[0] = x;
+            vertices[1] = y;
+            vertices[2] = color;
+            vertices[3] = u;
+            vertices[4] = v;
+            vertices[5] = mixColor;
 
-            vertices[idx + 6] = x;
-            vertices[idx + 7] = fy2;
-            vertices[idx + 8] = color;
-            vertices[idx + 9] = u;
-            vertices[idx + 10] = v2;
-            vertices[idx + 11] = mixColor;
+            vertices[6] = x;
+            vertices[7] = fy2;
+            vertices[8] = color;
+            vertices[9] = u;
+            vertices[10] = v2;
+            vertices[11] = mixColor;
 
-            vertices[idx + 12] = fx2;
-            vertices[idx + 13] = fy2;
-            vertices[idx + 14] = color;
-            vertices[idx + 15] = u2;
-            vertices[idx + 16] = v2;
-            vertices[idx + 17] = mixColor;
+            vertices[12] = fx2;
+            vertices[13] = fy2;
+            vertices[14] = color;
+            vertices[15] = u2;
+            vertices[16] = v2;
+            vertices[17] = mixColor;
 
-            vertices[idx + 18] = fx2;
-            vertices[idx + 19] = y;
-            vertices[idx + 20] = color;
-            vertices[idx + 21] = u2;
-            vertices[idx + 22] = v;
-            vertices[idx + 23] = mixColor;
+            vertices[18] = fx2;
+            vertices[19] = y;
+            vertices[20] = color;
+            vertices[21] = u2;
+            vertices[22] = v;
+            vertices[23] = mixColor;
         }
+
+        super.draw(region.texture, vertices, 0, SPRITE_SIZE);
+
         u = region.u;
         v = region.v;
         u2 = region.u2;
