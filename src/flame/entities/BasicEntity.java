@@ -48,6 +48,7 @@ public abstract class BasicEntity implements Entityc{
     public boolean serialize(){
         return false;
     }
+
     @Override
     public int classId(){
         return 0;
@@ -57,12 +58,19 @@ public abstract class BasicEntity implements Entityc{
     public void read(Reads reads){
 
     }
+
     @Override
     public void write(Writes writes){
 
     }
+
     @Override
     public void afterRead(){
+
+    }
+
+    @Override
+    public void beforeWrite(){
 
     }
 
@@ -70,6 +78,7 @@ public abstract class BasicEntity implements Entityc{
     public int id(){
         return id;
     }
+
     @Override
     public void id(int i){
         id = i;
@@ -82,6 +91,7 @@ public abstract class BasicEntity implements Entityc{
         addGroup();
         added = true;
     }
+
     protected void addGroup(){
         Groups.all.add(this);
     }
@@ -93,6 +103,7 @@ public abstract class BasicEntity implements Entityc{
         removeGroup();
         added = false;
     }
+
     protected void removeGroup(){
         Groups.all.remove(this);
     }
