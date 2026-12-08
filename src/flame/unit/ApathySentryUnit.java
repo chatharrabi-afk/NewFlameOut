@@ -66,7 +66,7 @@ public class ApathySentryUnit extends UnitEntity{
                         reload -= Time.delta;
                         if(reload <= 0f){
                             Tmp.v1.trns(rotation, hitSize / 1.5f).add(x, y);
-                            Sounds.laser.at(Tmp.v1);
+                            Sounds.shootLaser.at(Tmp.v1);
                             FlameBullets.sentryLaser.create(this, Tmp.v1.x, Tmp.v1.y, rotation);
                         }
                     }
@@ -95,8 +95,6 @@ public class ApathySentryUnit extends UnitEntity{
         Draw.z(Math.min(z - 0.01f, Layer.bullet - 1f));
 
         type.drawSoftShadow(this);
-        //Draw.color(Pal.shadow);
-        //Draw.rect(r, x + UnitType.shadowTX, y + UnitType.shadowTY, r.width * Draw.scl * 0.5f, r.height * Draw.scl * 0.5f, rotation - 90f);
         if(healDelay > 0){
             Draw.color(Pal.heal);
             Lines.stroke(3f * healFade * (1f + Mathf.absin(1f, 0.5f)));
