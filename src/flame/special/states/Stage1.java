@@ -43,16 +43,13 @@ public class Stage1 extends SpecialState{
         if(!state.isGame() || state.isEditor()) return;
         time += Time.delta;
 
-        //if(time > 10 && time < (6f * 60f)){
         if(time > (0.75f * 60f * 60f) && time < (2f * 60f * 60f) && !found){
             if(time2 <= 0f){
-                //time2 = Mathf.random(2f, 5f) * 60f;
                 time2 = Mathf.random(20f, 40f) * 60f;
                 logic.runWave();
             }
             if(canSkipWave()) time2 -= Time.delta;
         }
-        //if(time > (6f * 60f)){
         if(time > (1.5f * 60f * 60f) && !found){
             if(time3 <= 0f){
                 Core.camera.bounds(r1);
@@ -67,7 +64,6 @@ public class Stage1 extends SpecialState{
                 if(!intersected){
                     if(time3 <= -60f){
                         time3 = Mathf.random(11f, 20f) * 60f;
-                        //time3 = Mathf.random(3f, 4f) * 60f;
                         Events.fire(Trigger.teamCoreDamage);
                     }else{
                         time3 -= Time.delta;
@@ -104,7 +100,6 @@ public class Stage1 extends SpecialState{
             time4 += Time.delta;
         }
 
-        //if(time4 > (2f * 60)){
         if(time4 > (10f * 60)){
             if(ball2s.isEmpty()){
                 FlameSounds.screams.play(10f, 0.5f, 0f);
@@ -178,8 +173,6 @@ public class Stage1 extends SpecialState{
             Camera cam = Core.camera;
             Core.camera.bounds(r1);
             float camw = cam.width, camh = cam.height;
-            //testing
-            //r1.grow(-cam.width / 4f, -cam.height / 4f);
 
             TextureRegion reg = SpecialMain.regionSeq.get(1);
             r2.setCentered(x, y, reg.width / 2f, reg.height / 2f);
@@ -211,8 +204,6 @@ public class Stage1 extends SpecialState{
             Camera cam = Core.camera;
             Core.camera.bounds(r1);
             float camw = cam.width, camh = cam.height;
-            //testing
-            //r1.grow(-cam.width / 4f, -cam.height / 4f);
 
             TextureRegion reg = SpecialMain.regionSeq.get(1);
             r2.setCentered(x, y, reg.width / 2f, reg.height / 2f);
@@ -266,8 +257,6 @@ public class Stage1 extends SpecialState{
             }else{
                 time2 += FlameOutSFX.timeDelta / 60f;
 
-                //float dx = (offsetX * cam.width) * 3f * time2;
-                //float dy = (offsetY * cam.height) * 3f * time2;
                 float dx = (cam.width - Math.abs(offsetX * cam.width)) * 3f * time2 * (offsetX > 0 ? 1f : -1f);
                 float dy = (cam.height - Math.abs(offsetY * cam.height)) * 3f * time2 * (offsetY > 0 ? 1f : -1f);
 
@@ -326,7 +315,7 @@ public class Stage1 extends SpecialState{
         void draw(){
             time += Time.delta;
             Unit unit = player.unit();
-            if(unit != null && !unit.isNull()){
+            if(unit != null && unit.isValid()){
                 Tmp.v1.set(unit.x, unit.y).sub(x, y).limit(25f * Mathf.clamp(time / 40f));
                 x += Tmp.v1.x;
                 y += Tmp.v1.y;
