@@ -31,7 +31,7 @@ public class EndLauncherWeapon extends Weapon{
         minWarmup = 0.99f;
         reload = 60f * 2.5f;
 
-        shootSound = Sounds.shootMissile;
+        shootSound = Sounds.shootBig;
         mountType = EndLauncherMount::new;
 
         bullet = new EndMissileBulletType();
@@ -140,6 +140,7 @@ public class EndLauncherWeapon extends Weapon{
         }
         Draw.reset();
     }
+
     void drawWeapon(float x, float y, float rotation){
         Vec2 v = Tmp.v1.trns(rotation, 39f).add(x, y);
         TextureRegion reg = region;
