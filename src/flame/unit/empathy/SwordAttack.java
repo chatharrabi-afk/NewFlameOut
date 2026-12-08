@@ -31,7 +31,7 @@ public class SwordAttack extends AttackAI{
 
     SwordAttack(){
         super();
-        addSoundDoppler(Sounds.spellLoop);
+        addSoundDoppler(Sounds.loopHum);
     }
 
     @Override
@@ -46,7 +46,6 @@ public class SwordAttack extends AttackAI{
 
     @Override
     void init(){
-        //Tmp.v1.trns(0, 140f);
         truePos.set(-140f, 0f, 0f).rotate(Vec3.X, 0f).rotate(Vec3.Z, -unit.rotation);
         rotation.src = 180f;
         rotation.x = 0f;
@@ -80,14 +79,12 @@ public class SwordAttack extends AttackAI{
             if(move >= 0.8f){
                 swinging2 = false;
                 if(swings >= 4 || (quickSwap && swings >= 2)){
-                    //waitTime = 0f;
                     ending = true;
                     swings = 0;
                 }
             }
         }
         if(!ending){
-            //waitTime += Time.delta;
             waitTime = Math.min(60f, waitTime + Time.delta);
         }else{
             waitTime = Math.max(0f, waitTime - Time.delta);
@@ -98,21 +95,19 @@ public class SwordAttack extends AttackAI{
                 unit.randAI(true, unit.health < 50);
             }
         }
-        //float[] p = positions;
 
         if(waitTime >= 60f && !ending){
             swinging = true;
             swordRotTime = Mathf.clamp(swordRotTime + Time.delta / 30f);
             endVelocity = 1f;
-            
+
             float srt = Interp.pow2Out.apply(swordRotTime);
-            
+
             float adst = Mathf.clamp(1f - (Angles.angleDist(rotation.src, targetRotation(Interp.pow2Out.apply(move)).src) - 5f) / (180f - 5f));
 
             move = Mathf.clamp(move + (Time.delta / 80f) * adst);
             float f = Interp.pow2Out.apply(move);
 
-            //float f = Interp.pow3.apply(Interp.pow2Out.apply(move));
             pos.lerp(interpolate(f), Mathf.clamp(0.1f * Time.delta));
             slerp(targetRotation(f), Mathf.clamp(0.075f * Time.delta) * srt);
 
@@ -129,15 +124,13 @@ public class SwordAttack extends AttackAI{
             truePos.lerp(pos, Time.delta * adst * 0.05f);
             if(upVel) velocity.scl(1 - (0.05f + 0.075f * vdst) * Time.delta);
         }else if(swinging){
-            //float av = 1 - (waitTime / 60f);
             truePos.add(velocity, Time.delta);
             velocity.scl(1 - (0.05f) * Time.delta);
-            
+
             rotation.src += -endVelocity * Time.delta * 0.75f;
             endVelocity *= 1 - (0.05f * Time.delta);
         }
 
-        //trail
         Vec3 tv = transform(62f, 0f, 0f);
         float tx = tv.x + unit.x, ty = tv.y + unit.y;
         tv = transform(349f, 0f, 0f);
@@ -159,7 +152,6 @@ public class SwordAttack extends AttackAI{
                 if(h instanceof Unit u){
                     float ele = u.elevation;
                     EmpathyDamage.damageUnit(u, Math.max(8000f, u.maxHealth / 35f) * Time.delta, true, Math.max(u.hitSize, u.type.legLength) < 30f ? null : () -> {
-                        //SpecialDeathEffects.get(u.type.name).deathUnit(u, x, y, unit.angleTo(tx, ty));
                         float tz = ele > 0.5f ? (u.type.lowAltitude ? Layer.flyingUnitLow : Layer.flyingUnit) : (u.type.groundLayer + Mathf.clamp(u.hitSize / 4000f, 0f, 0.01f));
                         float shad = Mathf.clamp(ele, u.type.shadowElevation, 1f) * u.type.shadowElevationScl;
 
@@ -202,7 +194,6 @@ public class SwordAttack extends AttackAI{
     }
 
     void generateSwing(){
-        //float rotation = Mathf.random(360f);
         float rotation = swingRot;
         float ang = unit.rotation;
         float[] p = positions;
@@ -211,7 +202,6 @@ public class SwordAttack extends AttackAI{
         for(int i = 0; i < len; i++){
             int id = i * 3;
             int id2 = i * 4;
-            //float f = ((i / (len - 1f)) - 0.5f) * 2f * 120f;
             float f = ((i / (len - 1f)) - 0.5f) * 2f * 120f;
             Tmp.v1.trns(f, 140f);
             Tmp.v31.set(Tmp.v1.x, Tmp.v1.y, 0f).rotate(Vec3.X, rotation).rotate(Vec3.Z, -ang);
@@ -246,15 +236,12 @@ public class SwordAttack extends AttackAI{
         tmpRot.x = Mathf.slerp(r[pos + 1], r[nps + 1], m);
         tmpRot.y = Mathf.slerp(r[pos + 2], r[nps + 2], m);
         tmpRot.z = Mathf.slerp(r[pos + 3], r[nps + 3], m);
-        
+
         return tmpRot;
     }
+
     Vec3 interpolate(float f){
-        //int pos = Mathf.clamp((int)(f * (len - 1)) * 3, 0, length - 3);
-
         int idx = Mathf.clamp((int)(f * (len - 2)), 0, len - 2);
-        //int nid = idx + 1;
-
         int pos = idx * 3;
         int nps = (idx + 1) * 3;
 
@@ -269,7 +256,7 @@ public class SwordAttack extends AttackAI{
     boolean shouldDraw(){
         return true;
     }
-    
+
     Vec3 transform(float x, float y, float z){
         Vec3 v = Tmp.v32.set(x, y, z).rotate(Vec3.Z, rotation.src).rotate(Vec3.X, rotation.x).rotate(Vec3.Y, rotation.y).rotate(Vec3.Z, rotation.z).add(truePos);
         float sz = 700f / (700f - v.z);
@@ -283,7 +270,6 @@ public class SwordAttack extends AttackAI{
         float dw2 = r2.width * Draw.scl, dh2 = r2.height * Draw.scl;
         float sin = Mathf.absin(0.5f, 1f);
         float alpha = waitTime / 60f;
-        //green = width, red = height
 
         float z = Draw.z();
         Draw.z(Layer.flyingUnit + (truePos.z > 0 ? 1f : -1f));
@@ -292,7 +278,6 @@ public class SwordAttack extends AttackAI{
         Draw.color(FlamePal.empathyDark);
         Draw.alpha(alpha);
         trail.draw();
-        //Draw.color();
 
         Draw.color(Color.white, FlamePal.empathyDark, sin);
         Draw.alpha(alpha);
@@ -311,7 +296,7 @@ public class SwordAttack extends AttackAI{
         Draw.z(z);
         Draw.blend();
     }
-    
+
     static class SwordRotation{
         float src;
         float x, y, z;
