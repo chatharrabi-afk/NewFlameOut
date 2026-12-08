@@ -112,31 +112,32 @@ public class Stage4 extends SpecialState{
 
         void update(){
             speed += (1f / (60f * 60f)) * FlameOutSFX.timeDelta;
-            if(!player.unit().isNull()) speed = Math.max(player.unit().type.speed / 4f, speed);
-
-            Vec2 v = Stage1.v1;
             Unit target = player.unit();
+            if(target != null && target.isValid()){
+                speed = Math.max(target.type.speed / 4f, speed);
 
-            v.set(target).sub(x, y).limit(speed * FlameOutSFX.timeDelta);
+                Vec2 v = Stage1.v1;
+                v.set(target).sub(x, y).limit(speed * FlameOutSFX.timeDelta);
 
-            x += v.x;
-            y += v.y;
+                x += v.x;
+                y += v.y;
 
-            TextureRegion r = SpecialMain.regionSeq.get(0);
-            float size = ((r.width * Draw.scl * 4f) / 2f) * 0.75f;
+                TextureRegion r = SpecialMain.regionSeq.get(0);
+                float size = ((r.width * Draw.scl * 4f) / 2f) * 0.75f;
 
-            Rect rect = Stage1.r1.setCentered(x, y, size * 2f);
-            Groups.unit.intersect(rect.x, rect.y, rect.width, rect.height, u -> {
-                if(Mathf.within(x, y, u.x, u.y, size + u.hitSize / 2f)){
-                    if(!u.isPlayer()){
-                        Stage2.killUnit(u);
+                Rect rect = Stage1.r1.setCentered(x, y, size * 2f);
+                Groups.unit.intersect(rect.x, rect.y, rect.width, rect.height, u -> {
+                    if(Mathf.within(x, y, u.x, u.y, size + u.hitSize / 2f)){
+                        if(!u.isPlayer()){
+                            Stage2.killUnit(u);
+                        }
                     }
-                }
-            });
+                });
 
-            if(Mathf.within(x, y, target.x, target.y, size)){
-                SpecialMain.increment(false);
-                Core.app.exit();
+                if(Mathf.within(x, y, target.x, target.y, size)){
+                    SpecialMain.increment(false);
+                    Core.app.exit();
+                }
             }
         }
 
