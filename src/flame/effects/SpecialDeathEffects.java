@@ -52,7 +52,6 @@ public class SpecialDeathEffects{
                 int iter = ((int)(size / 7f)) + 12;
                 int iter3 = ((int)(size / 14.5f)) + 12;
                 Draw.color(color);
-                //alpha(0.9f);
                 for(int i = 0; i < iter3; i++){
                     Vec2 v = Tmp.v1.trns(r.random(360f), r.random(size / 2f) * e.finpow());
                     float s = r.random(size / 2.75f, size / 2f) * e.fout();
@@ -89,7 +88,6 @@ public class SpecialDeathEffects{
                 Draw.color(color);
                 Lines.stroke(3f * e.fout());
                 for(int i = 0; i < lightnings; i++){
-                    //Tmp.v1.trns()
                     float lr = r.random(360f);
                     Tmp.v1.trns(lr, r.random(size)).add(e.x, e.y);
                     float lx = Tmp.v1.x, ly = Tmp.v1.y;
@@ -196,7 +194,6 @@ public class SpecialDeathEffects{
     }
 
     protected void postLoad(){
-        //
     }
 
     public void cutAlt(Unit u){
@@ -205,7 +202,6 @@ public class SpecialDeathEffects{
     }
 
     public void hit(Sized ent, float x, float y, float rotation, float scl){
-        //explosionEffect.at(x, y, (u.hitSize / 2f) * scl);
         explosionEffect.at(x, y, (ent.hitSize() / 2f) * scl);
     }
 
@@ -243,8 +239,6 @@ public class SpecialDeathEffects{
     }
 
     public void deathUnit(Unit u, float x, float y, float rotation, Cons<FragmentEntity> alt){
-        //float ang = Angles.angle(x, y, u.x, u.y);
-        //Fx.dynamicExplosion.at(u.x, u.y, u.hitSize / 2f / 12f);
         debrisEffect.at(u.x, u.y, rotation, u.type.outlineColor, u.hitSize / 2f);
         explosionEffect.at(u.x, u.y, u.hitSize / 2f);
         Sound sound = primaryDeathSound != Sounds.none ? primaryDeathSound : deathSound;
@@ -253,11 +247,9 @@ public class SpecialDeathEffects{
         Tmp.v1.trns(rotation - 180f, u.hitSize / 2).add(u.x, u.y);
         sparkEffect.at(Tmp.v1.x, Tmp.v1.y, rotation, u.hitSize / 2f);
 
-        //UnitType type = u.type;
         FragmentationBatch batch = FlameOut.fragBatch;
         Tmp.v1.trns(rotation - 180f, 80f).add(x, y);
         float sx = Tmp.v1.x, sy = Tmp.v1.y;
-        //batch.updateCircle();
         batch.baseElevation = u.type.shadowElevationScl * (u.isFlying() ? 1f : 0.25f);
         if(alt != null){
             batch.fragFunc = alt;
@@ -273,11 +265,9 @@ public class SpecialDeathEffects{
                 e.vx = dx + dx2 * scl;
                 e.vy = dy + dy2 * scl;
                 e.vr = (Mathf.pow(Math.abs(adst), 0.5f) * (adst > 0 ? 1 : -1)) / 15 + Mathf.range(1f);
-                //e.lifetime = 180f;
                 e.vz = Mathf.random(-0.01f, 0.1f);
             };
         }
-        //batch.altFunc = (hx, hy, tex) -> FlameFX.simpleFragmentation.at(hx, hy, ang, tex);
         batch.onDeathFunc = fragDeath;
         batch.altFunc = (hx, hy, tex) -> FlameFX.simpleFragmentation.at(hx, hy, Angles.angle(x, y, hx, hy), Draw.getColor(), tex);
         batch.trailEffect = fragmentTrailEffect;
@@ -289,9 +279,7 @@ public class SpecialDeathEffects{
     }
 
     public void deathBuilding(Building b, float x, float y, float rotation){
-        //Fx.dynamicExplosion.at(b.x, b.y, b.hitSize() / 2f / 12f);
         debrisEffect.at(b.x, b.y, b.angleTo(x, y) + 180f, b.block.outlineColor, b.hitSize() / 2f);
-        //FlameFX.destroySparks.at(b.x, b.y, ang, b.hitSize() / 2f);
 
         Tmp.v1.trns(rotation - 180f, b.hitSize() / 2).add(b.x, b.y);
         sparkEffect.at(Tmp.v1.x, Tmp.v1.y, rotation, b.hitSize() / 2f);
@@ -303,7 +291,6 @@ public class SpecialDeathEffects{
         float sx = Tmp.v1.x, sy = Tmp.v1.y;
 
         FragmentationBatch batch = FlameOut.fragBatch;
-        //batch.updateCircle();
         batch.baseElevation = 0.1f;
         batch.fragFunc = e -> {
             float dx = (e.x - b.x) / 65f;
@@ -316,7 +303,6 @@ public class SpecialDeathEffects{
             e.vx = dx + dx2 * scl * 0.3f;
             e.vy = dy + dy2 * scl * 0.3f;
             e.vr = (Mathf.pow(Math.abs(adst), 0.5f) * (adst > 0 ? 1 : -1)) / 15 + Mathf.range(1f);
-            //e.lifetime = 180f;
             e.vz = Mathf.random(-0.01f, 0.1f);
         };
         batch.altFunc = (hx, hy, tex) -> FlameFX.simpleFragmentation.at(hx, hy, Angles.angle(x, y, hx, hy), tex);
@@ -337,8 +323,6 @@ public class SpecialDeathEffects{
 
         @Override
         public void deathUnit(Unit u, float x, float y, float rotation, Cons<FragmentEntity> alt){
-            //BloodSplatter.explosion(95, x, y, hitSize / 2, 400f, 45f);
-            //BloodSplatter.explosion(40, x, y, hitSize / 2, 550f, 35f, 60f);
             BloodSplatter.directionalExplosion(85, u.x, u.y, rotation, 60f, u.hitSize / 2f, 400f, 45f, FlamePal.blood, 0.2f);
             BloodSplatter.directionalExplosion(40, u.x, u.y, rotation, 50f, u.hitSize / 2f, 500f, 60f, FlamePal.blood, 0.2f);
             super.deathUnit(u, x, y, rotation, alt);
@@ -346,7 +330,7 @@ public class SpecialDeathEffects{
     }
     public static class HorizonGuardianDeath extends SpecialDeathEffects{
         Effect disintegrationEffect;
-        
+
         HorizonGuardianDeath(){
             debrisEffect = Fx.none;
             sparkEffect = Fx.none;
@@ -369,13 +353,13 @@ public class SpecialDeathEffects{
                 }
                 float fin2 = Mathf.clamp(e.time / 32f);
                 float fin3 = Mathf.clamp(e.time / 80f);
-                
+
                 if(fin3 < 1){
                     for(int i = 0; i < 32; i++){
                         float ang = r.random(360f);
                         float len = r.random(290f) * Interp.pow2Out.apply(fin3) + r.random(e.rotation);
                         float s = r.random(12f, 16f);
-                        
+
                         Vec2 v = Tmp.v1.trns(ang, len).add(e.x, e.y);
                         Fill.poly(v.x, v.y, 4, s * (1f - fin3));
                     }
@@ -410,9 +394,9 @@ public class SpecialDeathEffects{
                 Draw.color(e.color);
                 Rand r = Utils.rand;
                 r.setSeed(e.id);
-                
+
                 float c = 0.6f;
-                
+
                 for(int i = 0; i < 64; i++){
                     float ang = r.random(360f);
                     float randAng = r.range(2f);
@@ -450,7 +434,6 @@ public class SpecialDeathEffects{
         @Override
         public void deathUnit(Unit u, float x, float y, float rotation, Cons<FragmentEntity> alt){
             Color c = Tmp.c1.set(u.team.color).mul(0.9f);
-            //fix
             BloodSplatter.directionalExplosion(60, u.x, u.y, rotation, 70f, u.hitSize / 2f, 200f, 20f, c, 0f);
             BloodSplatter.directionalExplosion(20, u.x, u.y, rotation, 50f, u.hitSize / 2f, 320f, 30f, c, 0f);
 
@@ -469,7 +452,6 @@ public class SpecialDeathEffects{
                 int iter = ((int)(size / 7f)) + 12;
                 int iter3 = ((int)(size / 14.5f)) + 12;
                 Draw.color(color, Color.gray, e.fin());
-                //alpha(0.9f);
                 for(int i = 0; i < iter3; i++){
                     Vec2 v = Tmp.v1.trns(r.random(360f), r.random(size / 2f) * e.finpow());
                     float s = r.random(size / 2.75f, size / 2f) * e.fout();
@@ -527,7 +509,6 @@ public class SpecialDeathEffects{
                 for(int i = 0; i < isize; i++){
                     float f = Mathf.curve(e.fin(), 0f, r.random(0.5f, 1f));
                     float re = Mathf.pow(r.nextFloat(), 1.5f);
-                    //float ang = Mathf.pow(r.nextFloat(), 1.5f) * 90f * (r.nextFloat() > 0.5f ? 1 : -1);
                     float ang = re * 90f * (r.nextBoolean() ? 1 : -1);
                     float dst = (50f + ((size * 3f) / (1f + re / 5f)) * Mathf.pow(r.nextFloat(), (1f + re / 2f))) * Interp.pow3Out.apply(f);
                     Vec2 v = Tmp.v1.trns(e.rotation + ang, 1f + dst);
@@ -544,7 +525,6 @@ public class SpecialDeathEffects{
         }
     }
     public static class OrganicDeath extends SpecialDeathEffects{
-        //Color color = new Color(0x780b24ff);
         Color color = new Color(0x780b24d9);
         float colorVariation = 0.4f;
         float liquidAmount = 1f;
@@ -560,12 +540,11 @@ public class SpecialDeathEffects{
 
             fragDeath = e -> {
                 float realSize = e.area * 0.35f;
-                
+
                 int size = 6 + (int)((realSize / 2f) * 0.75f * liquidAmount);
                 float hscl = (realSize / 2f) / 30f;
                 BloodSplatter.explosion(size, e.x, e.y, e.area / 2f, 60f * liquidRange * hscl + 15f, 25f * liquidSize * hscl + 5f, 35f, color, colorVariation);
             };
-            //deathSound = FlameSounds.apathyDeath;
             deathSound = FlameSounds.expOrganic;
             hasInternal = true;
         }
@@ -579,9 +558,9 @@ public class SpecialDeathEffects{
         public void deathUnit(Unit u, float x, float y, float rotation, Cons<FragmentEntity> alt){
             int size1 = 8 + (int)((u.hitSize / 2f) * 0.75f * liquidAmount);
             int size2 = 13 + (int)((u.hitSize / 2f) * 1.5f * liquidAmount);
-            
+
             float hscl = (u.hitSize / 2f) / 30f;
-            
+
             BloodSplatter.directionalExplosion(size2, u.x, u.y, rotation, 70f, u.hitSize / 2f, 300f * liquidRange * hscl + 12f, 25f * liquidSize * hscl + 5f, color, colorVariation);
             BloodSplatter.directionalExplosion(size1, u.x, u.y, rotation, 50f, u.hitSize / 2f, 420f * liquidRange * hscl + 24f, 40f * liquidSize * hscl + 5f, color, colorVariation);
 
@@ -590,7 +569,6 @@ public class SpecialDeathEffects{
     }
 
     private static class DeathGroup{
-        //String group;
         Pattern pattern;
         SpecialDeathEffects effect;
         ObjectSet<String> nameSet = new ObjectSet<>(), excludeSet = new ObjectSet<>();
@@ -605,7 +583,6 @@ public class SpecialDeathEffects{
             if(excludeSet.contains(name)) return false;
 
             Matcher m = pattern.matcher(name);
-            //boolean gc = m.groupCount() > 0;
             boolean gc = m.find();
             if(gc){
                 nameSet.add(name);
