@@ -43,7 +43,7 @@ public class Devastation extends DrawEntity implements Poolable{
         y += vy * Time.delta;
         rotation += vr * Time.delta;
 
-        Teamc teamc = Units.closestTarget(team, x, y, 8f, Flyingc::isGrounded);
+        Teamc teamc = Units.closestTarget(team, x, y, 8f, u -> !u.isFlying());
         Tile tile = Vars.world.tileWorld(x, y);
 
         if(collides && collisionDelay <= 0f && teamc instanceof Healthc healthc){
@@ -53,7 +53,6 @@ public class Devastation extends DrawEntity implements Poolable{
 
             healthc.damage(health * scl);
             health -= lh * scl;
-            //health -= healthc.health() * scl;
 
             float ratio = Mathf.clamp((lh / lh2) * scl) * slowDownAmount;
 
@@ -91,14 +90,6 @@ public class Devastation extends DrawEntity implements Poolable{
                 }
             }
             FlameFX.fragmentExplosionSpark.at(x, y, Math.min(width, height) / 5f);
-
-            /*
-            if(split){
-                FlameFX.fragmentExplosionSmoke.at(x, y, Math.min(width, height) / 5f);
-            }else{
-                explosion.at(x, y, Math.min(width, height) / 4f);
-            }
-            */
         }
         if(collisionDelay > 0) collisionDelay -= Time.delta;
         if(contagiousTime > 0) contagiousTime -= Time.delta;
@@ -111,7 +102,6 @@ public class Devastation extends DrawEntity implements Poolable{
             if(contagiousTime <= 0f){
                 explosion.at(x, y, Math.min(width, height) / 2f);
             }else{
-                //FlameFX.fragmentExplosionSmoke.at(x, y, Math.min(width, height) / 2f);
                 FlameFX.fragmentExplosionSpark.at(x, y, Math.min(width, height) / 2f);
             }
 
@@ -121,7 +111,6 @@ public class Devastation extends DrawEntity implements Poolable{
 
     @Override
     public void draw(){
-        //Draw.color();
         Draw.color(color);
         Draw.z(z);
         Draw.rect(main, x, y, width, height, rotation);
@@ -133,7 +122,6 @@ public class Devastation extends DrawEntity implements Poolable{
     }
 
     public void set(TextureRegion tex, float x, float y, float width, float height, float rotation){
-        //main = tex;
         main.set(tex);
         this.x = x;
         this.y = y;
@@ -144,7 +132,6 @@ public class Devastation extends DrawEntity implements Poolable{
 
     @Override
     public void reset(){
-        //main = null;
         main.set(Core.atlas.white());
         rotation = width = height = health = vx = vy = vr = 0f;
         z = color = 0f;
